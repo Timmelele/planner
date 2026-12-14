@@ -18,6 +18,16 @@
   html[data-theme=light], html[data-theme=light] body { background: #f6f1e6; }
   html[data-theme=dark], html[data-theme=dark] body { background: #1d1f1b; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: inherit; transition: opacity .25s; }
+  #splash.weg { opacity: 0; pointer-events: none; }
+  .logo { width: 72px; height: 72px; border-radius: 22px; background: #7f9f83; color: #fff; display: grid; place-items: center;
+    font: 800 36px system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.14); animation: atmen 1.4s ease-in-out infinite; }
+  .ring { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(127,159,131,.25); border-top-color: #7f9f83;
+    animation: drehen .8s linear infinite; }
+  @keyframes atmen { 50% { transform: scale(1.07); } }
+  @keyframes drehen { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .logo { animation: none; } }
   #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font: 13px system-ui, sans-serif;
     background: rgba(0,0,0,.75); color: #fff; padding: 8px 14px; border-radius: 10px; display: none; }
   #hint a { color: #cfe3d1; }
@@ -40,11 +50,16 @@
 <body>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbypra6SQkgQkR1ilEMwp0c0LdLC767n6OdhvajhVZQf__bvC-CtWfNpU5p82ijNRSHe/exec"
   allow="clipboard-write" title="Planner"></iframe>
+<div id="splash" role="status" aria-label="Planner lädt"><div class="logo">✓</div><div class="ring"></div></div>
 <div id="hint">Lädt nicht? <a href="https://script.google.com/macros/s/AKfycbypra6SQkgQkR1ilEMwp0c0LdLC767n6OdhvajhVZQf__bvC-CtWfNpU5p82ijNRSHe/exec" target="_blank">Einmal direkt öffnen und anmelden</a></div>
 <script>
   // Falls die App nach 12 s nicht geladen ist (z. B. noch nicht angemeldet), Hinweis zeigen
   let ok = false;
-  document.getElementById('app').addEventListener('load', () => ok = true);
+  // Ladebild ausblenden, sobald der Planner sich meldet (Ersatz: 4 s nach dem Laden des Rahmens)
+  const fertig = () => document.getElementById('splash').classList.add('weg');
+  addEventListener('message', e => { if (e.data && e.data.plannerTheme) fertig(); });
+  document.getElementById('app').addEventListener('load', () => { ok = true; setTimeout(fertig, 4000); });
+  setTimeout(fertig, 12000);
   setTimeout(() => { if (!ok) document.getElementById('hint').style.display = 'block'; }, 12000);
 </script>
 </body>
