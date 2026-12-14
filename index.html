@@ -15,11 +15,27 @@
 <style>
   html, body { margin: 0; height: 100%; background: #f6f1e6; }
   @media (prefers-color-scheme: dark) { html, body { background: #1d1f1b; } }
+  html[data-theme=light], html[data-theme=light] body { background: #f6f1e6; }
+  html[data-theme=dark], html[data-theme=dark] body { background: #1d1f1b; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
   #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font: 13px system-ui, sans-serif;
     background: rgba(0,0,0,.75); color: #fff; padding: 8px 14px; border-radius: 10px; display: none; }
   #hint a { color: #cfe3d1; }
 </style>
+<script>
+  // Zuletzt in der App gewähltes Design merken, damit beim Start keine falsche Farbe aufblitzt
+  function setTheme(t) {
+    if (t !== 'light' && t !== 'dark' && t !== 'auto') return;
+    document.documentElement.dataset.theme = t;
+    document.querySelectorAll('meta[name=theme-color]').forEach(m => {
+      const own = m.dataset.own || (m.dataset.own = m.content.toLowerCase() === '#1d1f1b' ? 'dark' : 'light');
+      m.media = t === 'auto' ? '(prefers-color-scheme: ' + own + ')' : (t === own ? 'all' : 'not all');
+    });
+    try { localStorage.setItem('planner_theme', t); } catch (e) {}
+  }
+  try { setTheme(localStorage.getItem('planner_theme')); } catch (e) {}
+  addEventListener('message', e => { if (e.data && e.data.plannerTheme) setTheme(e.data.plannerTheme); });
+</script>
 </head>
 <body>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbypra6SQkgQkR1ilEMwp0c0LdLC767n6OdhvajhVZQf__bvC-CtWfNpU5p82ijNRSHe/exec"
